@@ -1,5 +1,7 @@
 import tkinter as tk
 
+from home_page import create_home_page
+
 ###### IMPORTANT READ #####
 ###### future goals for this part ######
 # 1. Log-in button would go to main.py (the home page)
@@ -21,11 +23,7 @@ window.configure(bg="#f9f9f9")
  
 # Log In button behavior
 def log_in():
-    result_label.config(
-        text="Login successful!",
-        fg="green"
-    )
-
+    show_home_page()
     # We will add validation back once the main program is ready.
 
 
@@ -40,6 +38,12 @@ def show_signup_page():
 def show_login_page():
     signup_page.pack_forget()
     login_page.pack(fill="both", expand=True)
+
+# Shows home page
+def show_home_page():
+    login_page.pack_forget()
+    signup_page.pack_forget()
+    home_page.pack(fill = "both", expand = True)
 
 # Create Account Function
 def create_account():
@@ -319,6 +323,7 @@ back_button = tk.Button(
 )
 back_button.pack()
 
-
+# goes to hompage
+home_page = create_home_page(window)
 # Keep the application running
 window.mainloop()
