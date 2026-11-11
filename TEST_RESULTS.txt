@@ -1,0 +1,23 @@
+test_data_survives_a_new_repository (test_calories.CalorieTests.test_data_survives_a_new_repository) ... ok
+test_delete_checks_profile_and_day (test_calories.CalorieTests.test_delete_checks_profile_and_day) ... ok
+test_description_is_saved_as_text (test_calories.CalorieTests.test_description_is_saved_as_text) ... ok
+test_empty_day_has_zero_totals (test_calories.CalorieTests.test_empty_day_has_zero_totals) ... ok
+test_failed_write_rolls_back (test_calories.CalorieTests.test_failed_write_rolls_back) ... ok
+test_invalid_date_profile_and_workout_do_not_save (test_calories.CalorieTests.test_invalid_date_profile_and_workout_do_not_save) ... ok
+test_invalid_food_never_saves (test_calories.CalorieTests.test_invalid_food_never_saves) ... ok
+test_profiles_and_days_are_separate (test_calories.CalorieTests.test_profiles_and_days_are_separate) ... ok
+test_storage_can_be_replaced_without_changing_service (test_calories.CalorieTests.test_storage_can_be_replaced_without_changing_service) ... ok
+test_uml_methods_and_net_calories (test_calories.CalorieTests.test_uml_methods_and_net_calories) ... ok
+test_workout_connection_and_negative_net (test_calories.CalorieTests.test_workout_connection_and_negative_net) ... ok
+test_add_food_exercise_delete_and_callback (test_gui.GuiTests.test_add_food_exercise_delete_and_callback) ... ok
+test_existing_login_to_tracker_and_back (test_gui.GuiTests.test_existing_login_to_tracker_and_back) ... ok
+test_failed_refresh_clears_stale_data_and_recovers (test_gui.GuiTests.test_failed_refresh_clears_stale_data_and_recovers) ... ok
+test_failed_write_preserves_input_and_does_not_notify (test_gui.GuiTests.test_failed_write_preserves_input_and_does_not_notify) ... ok
+test_invalid_input_stays_visible_and_is_not_saved (test_gui.GuiTests.test_invalid_input_stays_visible_and_is_not_saved) ... ok
+test_page_fits_supported_window (test_gui.GuiTests.test_page_fits_supported_window) ... ok
+test_pending_date_cannot_accidentally_change_wrong_day (test_gui.GuiTests.test_pending_date_cannot_accidentally_change_wrong_day) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.862s
+
+OK
