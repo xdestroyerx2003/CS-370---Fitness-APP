@@ -41,3 +41,26 @@ class CalorieTrackerService:
 
     def get_summary(self, profile_id: int, day: date | str) -> dict:
         return self.get_tracker(profile_id, day).to_dict()
+
+    def log_preset_food(self, profile_id, day, food_id, servings=1, meal="Snack"):
+        from preset_catalog import FOOD_BY_ID, MEALS
+        if food_id not in FOOD_BY_ID:
+            raise ValueError("Choose a food from the library.")
+        if meal not in MEALS:
+            raise ValueError("Choose a meal.")
+        amount = positive_number(servings, "Servings")
+        if amount > 20:
+            raise ValueError("Log at most 20 servings at a time.")
+        food = FOOD_BY_ID[food_id]
+        name = f"{food.name} ({amount:g} serving{'s' if amount != 1 else ''})"
+        return self.log_food(profile_id, day, name, food.calories * amount, meal)
+
+    def log_recipe(self, profile_id, day, recipe_id, servings=1, meal="Snack"):
+        from preset_catalog import MEALS
+        profile_id = validate_profile_id(profile_id)
+        recipe = self.repository.get_recipe(profile_id, validate_profile_id(recipe_id))
+        if recipe is None: raise ValueError("That custom food no longer exists. Refresh the library.")
+        if meal not in MEALS: raise ValueError("Choose a meal.")
+        amount = positive_number(servings, "Servings")
+        if amount > 20: raise ValueError("Log at most 20 servings at a time.")
+        return self.log_food(profile_id, day, f"{recipe.name} ({amount:g} serving{'s' if amount != 1 else ''})", recipe.calories * amount, meal)

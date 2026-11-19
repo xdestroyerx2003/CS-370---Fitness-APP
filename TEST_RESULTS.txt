@@ -1,23 +1,45 @@
-test_data_survives_a_new_repository (test_calories.CalorieTests.test_data_survives_a_new_repository) ... ok
-test_delete_checks_profile_and_day (test_calories.CalorieTests.test_delete_checks_profile_and_day) ... ok
-test_description_is_saved_as_text (test_calories.CalorieTests.test_description_is_saved_as_text) ... ok
-test_empty_day_has_zero_totals (test_calories.CalorieTests.test_empty_day_has_zero_totals) ... ok
-test_failed_write_rolls_back (test_calories.CalorieTests.test_failed_write_rolls_back) ... ok
-test_invalid_date_profile_and_workout_do_not_save (test_calories.CalorieTests.test_invalid_date_profile_and_workout_do_not_save) ... ok
-test_invalid_food_never_saves (test_calories.CalorieTests.test_invalid_food_never_saves) ... ok
-test_profiles_and_days_are_separate (test_calories.CalorieTests.test_profiles_and_days_are_separate) ... ok
-test_storage_can_be_replaced_without_changing_service (test_calories.CalorieTests.test_storage_can_be_replaced_without_changing_service) ... ok
-test_uml_methods_and_net_calories (test_calories.CalorieTests.test_uml_methods_and_net_calories) ... ok
-test_workout_connection_and_negative_net (test_calories.CalorieTests.test_workout_connection_and_negative_net) ... ok
-test_add_food_exercise_delete_and_callback (test_gui.GuiTests.test_add_food_exercise_delete_and_callback) ... ok
-test_existing_login_to_tracker_and_back (test_gui.GuiTests.test_existing_login_to_tracker_and_back) ... ok
-test_failed_refresh_clears_stale_data_and_recovers (test_gui.GuiTests.test_failed_refresh_clears_stale_data_and_recovers) ... ok
-test_failed_write_preserves_input_and_does_not_notify (test_gui.GuiTests.test_failed_write_preserves_input_and_does_not_notify) ... ok
-test_invalid_input_stays_visible_and_is_not_saved (test_gui.GuiTests.test_invalid_input_stays_visible_and_is_not_saved) ... ok
-test_page_fits_supported_window (test_gui.GuiTests.test_page_fits_supported_window) ... ok
-test_pending_date_cannot_accidentally_change_wrong_day (test_gui.GuiTests.test_pending_date_cannot_accidentally_change_wrong_day) ... ok
+Thrive individual sets, recipes and artwork - November 18, 2026
 
-----------------------------------------------------------------------
-Ran 18 tests in 0.862s
+Environment: Python 3.12, Linux, Tkinter/Tcl-Tk and an Xorg test display.
+Application dependencies: Python 3.10+ standard library, Tkinter and the bundled
+assets folder. Artwork rebuilding is optional and has development dependencies.
 
-OK
+Automated suite: 37 passed, 0 failed, 0 skipped with a desktop display.
+Run: python -m unittest discover -s tests -v
+Headless Linux skips 10 desktop tests and runs 27 model/storage/artwork checks.
+
+New checks cover:
+- Different reps/weights persisted and reloaded for each set, including a known
+  numeric estimate fixture and no writes for an invalid later set.
+- Independent set choices for each exercise in a multi-exercise routine.
+- Migration from a database without set-detail JSON; old kcal/model ID unchanged.
+- Ingredient amounts in grams/servings, zero-calorie extras, recipe yield and
+  image persistence, validation, profile scoping and rejected cross-owner edits.
+- Recipe edit/delete leaves past food logs and calorie totals unchanged.
+- All 64 illustrations have editable SVGs and valid PNGs in three expected sizes.
+- GUI set-row add/remove, conversion of all rows, retained drafts, routine
+  exercise switching, saved set inspector, recipe/picture selection, ingredient
+  editing, pending-edit checks, saving to My foods and invalid form recovery.
+
+Earlier checks retained:
+- Food preset servings, validations, catalog IDs and routine references.
+- Profile-weight callback, equivalent kg/lb calculations and weight increments.
+- Linked workout/calorie inserts and deletion from either tracker.
+- Profile/day isolation, restart persistence, atomic routine rollback.
+- Old calorie APIs and saved calorie data preserved.
+- Navigation, date guards, resizing and masked demo password handling.
+
+Visual walkthrough:
+- Reviewed all 40 food and 24 exercise illustrations together.
+- Inspected sign-in, home, libraries, logs, individual set editor/inspector,
+  recipe builder, My foods and picture picker.
+- App views checked at 1240x810 and 1000x680; automated resizing also at 1600x900.
+- Recipe builder checked at 960x740 and 800x600.
+- No Tkinter callback errors in the complete walkthrough.
+- Previews use temporary test records; no saved database or credentials ship.
+
+Limits:
+- Native Windows rendering was not executed in this Linux environment.
+- Account authentication and the remote backend remain team integration work.
+- Nutrition/gram conversions are approximate demo values. Workout estimates
+  remain unvalidated classroom heuristics. See ESTIMATES.md.
