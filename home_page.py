@@ -5,24 +5,44 @@ import tkinter as tk
 from calorie_repository import CalorieStorageError
 from illustrations import food_picture, exercise_picture
 from preset_catalog import FOODS, EXERCISES
+from avatars import AvatarView
 from ui_theme import (BG, WHITE, GREEN, MINT, MINT_DARK, MUTED, BORDER,
                       label, button, card, StatCard, ScrollFrame, number)
 
 
 class HomeDashboard(ScrollFrame):
-    def __init__(self, parent, service, workout_service, profile_id, navigate, display_name="there"):
+    def __init__(self, parent, service, workout_service, profile_id, navigate, display_name="there", social_service=None):
         super().__init__(parent)
         self.service = service
         self.workout_service = workout_service
         self.profile_id = profile_id
         self.navigate = navigate
+        self.social = social_service
+        self.display_name = display_name
         self.week = []
         body = self.content
         body.columnconfigure(0, weight=1)
         heading = tk.Frame(body, bg=BG)
         heading.grid(row=0, column=0, sticky="ew", pady=(0, 17))
-        label(heading, f"Hello, {display_name[:24]}.", size=26, bold=True).pack(side="left")
-        label(heading, date.today().strftime("%A, %B %d"), size=10, color=MUTED).pack(side="right", anchor="s", pady=5)
+        self.avatar = None
+        if self.social is not None:
+            self.avatar = AvatarView(heading, self.social, size=60)
+            self.avatar.pack(side="left", padx=(0, 14))
+        names = tk.Frame(heading, bg=BG)
+        names.pack(side="left")
+        self.greeting = label(names, f"Hello, {display_name[:24]}.", size=26, bold=True)
+        self.greeting.pack(anchor="w")
+        self.bio_line = label(names, "", size=10, color=MUTED, wraplength=430, justify="left")
+        if self.social is not None: self.bio_line.pack(anchor="w")
+        side = tk.Frame(heading, bg=BG)
+        side.pack(side="right", anchor="s")
+        label(side, date.today().strftime("%A, %B %d"), size=10, color=MUTED).pack(anchor="e", pady=(0, 6))
+        if self.social is not None:
+            links = tk.Frame(side, bg=BG)
+            links.pack(anchor="e")
+            button(links, "Edit profile", lambda: navigate("profile"), small=True).pack(side="left", padx=(0, 6))
+            self.friends_button = button(links, "Friends", lambda: navigate("friends"), small=True)
+            self.friends_button.pack(side="left")
 
         hero = card(body, padding=18, bg=GREEN)
         hero.grid(row=1, column=0, sticky="ew", pady=(0, 17))
@@ -96,7 +116,22 @@ class HomeDashboard(ScrollFrame):
             page.dates.today()
             page.show_tab("log")
 
+    def refresh_profile(self):
+        if self.social is None: return
+        try:
+            profile = self.social.get_profile(self.profile_id)
+            count = len(self.social.friends(self.profile_id))
+        except (ValueError, CalorieStorageError):
+            return  # keep showing the previous name; the trackers have their own error text
+        self.display_name = profile.username
+        self.greeting.configure(text=f"Hello, {profile.username[:24]}.")
+        first = profile.bio.split("\n")[0] if profile.bio else "Add a short bio in Edit profile."
+        self.bio_line.configure(text=first if len(first) <= 90 else first[:87] + "...")
+        self.friends_button.configure(text=f"Friends ({count})")
+        self.avatar.show(profile)
+
     def refresh(self):
+        self.refresh_profile()
         try:
             today = self.service.get_tracker(self.profile_id, date.today())
             self.week = [(date.today() - timedelta(days=i), self.service.get_tracker(self.profile_id, date.today() - timedelta(days=i))) for i in range(6, -1, -1)]
