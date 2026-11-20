@@ -1,3 +1,16 @@
+# Profiles and friends - November 19, 2026
+
+- New My profile page (also reachable from the dashboard's Edit profile button): change the
+  username, bio and profile picture (8 built-in colors or an uploaded picture).
+- New Friends page: My friends / Find people tabs with search, view any profile, add or remove friends.
+  Seven sample profiles are included (John Doe, LeBron James, Batman, Nathan Agustin, Rigil Cabuhay,
+  David Fajardo, Conner Martin). Everything is stored locally in the existing SQLite file.
+- The dashboard now shows your picture, username, bio and friend count; the sidebar has My profile and Friends.
+- New files: `social_models.py`, `social_repository.py`, `social_service.py`, `avatars.py`,
+  `profile_page.py`, `friends_page.py`, `tests/test_social.py`. Updated: `app_shell.py`, `home_page.py`.
+- Uploaded pictures are saved in an `avatars` folder next to the database. JPG uploads need
+  Pillow (`pip install pillow`); without it only PNG and GIF files can be chosen.
+
 # Individual sets, custom foods and artwork - November 18, 2026
 
 - Each completed workout set now has its own reps and lifted-weight row.

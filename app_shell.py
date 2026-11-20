@@ -9,6 +9,10 @@ from workout_service import WorkoutService
 from home_page import HomeDashboard
 from calorie_tracker_page import CalorieTrackerPage
 from workout_planner import WorkoutTrackerPage
+from social_repository import SocialRepository
+from social_service import SocialService
+from profile_page import ProfilePage
+from friends_page import FriendsPage
 from ui_theme import BG, GREEN, GREEN_HOVER, WHITE, MINT, MUTED, label, button, configure_styles
 
 
@@ -24,13 +28,17 @@ def prepare_window(root):
 
 class ThriveApp(tk.Frame):
     def __init__(self, parent, *, tracker_service=None, workout_service=None,
-                 profile_id=None, display_name="there", on_logout=None, start_page="home"):
+                 profile_id=None, display_name="there", on_logout=None, start_page="home",
+                 social_service=None):
         super().__init__(parent, bg=BG)
         self.demo_mode = profile_id is None
         self.profile_id = 1 if self.demo_mode else validate_profile_id(profile_id)
         self.service = tracker_service or CalorieTrackerService(SQLiteCalorieRepository(default_database_path()))
         self.workout_service = workout_service or WorkoutService(self.service.repository)
-        self.display_name = display_name
+        self.social = social_service or SocialService(SocialRepository(self.service.repository.database_path))
+        # The saved username wins over the name typed at sign-in once a profile exists.
+        self.display_name = self.social.ensure_profile(self.profile_id, display_name).username
+        display_name = self.display_name
         self.on_logout = on_logout
         self.pages = {}
         self.active_page = None
@@ -40,23 +48,24 @@ class ThriveApp(tk.Frame):
         side.grid(row=0, column=0, sticky="ns")
         side.grid_propagate(False)
         side.columnconfigure(0, weight=1)
-        side.rowconfigure(5, weight=1)
+        side.rowconfigure(7, weight=1)
         brand = tk.Frame(side, bg=GREEN)
         brand.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         label(brand, "thrive.", size=30, bold=True, color=WHITE).pack(anchor="w")
         label(side, "FOOD & MOVEMENT", size=8, bold=True, color="#a8c8b2").grid(row=1, column=0, sticky="w", pady=(0, 36))
         self.nav = {}
-        for row, (key, name) in enumerate((("home", "Overview"), ("calories", "Calorie tracker"), ("workouts", "Workout tracker")), 2):
+        for row, (key, name) in enumerate((("home", "Overview"), ("calories", "Calorie tracker"), ("workouts", "Workout tracker"), ("profile", "My profile"), ("friends", "Friends")), 2):
             b = tk.Button(side, text=name, command=lambda k=key: self.navigate(k), anchor="w",
-                          font=("Arial", 11, "bold"), padx=13, pady=14, bg=GREEN,
+                          font=("Arial", 11, "bold"), padx=13, pady=11, bg=GREEN,
                           fg="#c4d6c9", activebackground=GREEN_HOVER, activeforeground=WHITE,
                           relief="flat", bd=0, highlightthickness=0, cursor="hand2")
             b.grid(row=row, column=0, sticky="ew", pady=(0, 7))
             self.nav[key] = b
         footer = tk.Frame(side, bg=GREEN)
-        footer.grid(row=6, column=0, sticky="sew")
+        footer.grid(row=8, column=0, sticky="sew")
         label(footer, "DEMO PROFILE" if self.demo_mode else "FITNESS PROFILE", size=8, bold=True, color="#a8c8b2").pack(anchor="w")
-        label(footer, display_name[:20] if display_name != "there" else "Thrive member", size=12, bold=True, color=WHITE).pack(anchor="w", pady=(7, 5))
+        self.name_label = label(footer, display_name[:20], size=12, bold=True, color=WHITE)
+        self.name_label.pack(anchor="w", pady=(7, 5))
         label(footer, "Saved on this device" if self.demo_mode else f"Profile ID: {self.profile_id}", size=9, color="#c4d6c9", wraplength=145, justify="left").pack(anchor="w")
         if on_logout:
             button(footer, "Back to sign in", on_logout, small=True).pack(fill="x", pady=(15, 0))
@@ -71,9 +80,14 @@ class ThriveApp(tk.Frame):
         try:
             if name not in self.pages:
                 if name == "home":
-                    page = HomeDashboard(self.page_host, self.service, self.workout_service, self.profile_id, self.navigate, self.display_name)
+                    page = HomeDashboard(self.page_host, self.service, self.workout_service, self.profile_id, self.navigate, self.display_name, social_service=self.social)
                 elif name == "calories":
                     page = CalorieTrackerPage(self.page_host, self.service, self.profile_id, on_change=self.data_changed)
+                elif name == "profile":
+                    page = ProfilePage(self.page_host, self.social, self.profile_id,
+                                       on_change=self.profile_changed, on_open_friends=lambda: self.navigate("friends"))
+                elif name == "friends":
+                    page = FriendsPage(self.page_host, self.social, self.profile_id)
                 else:
                     page = WorkoutTrackerPage(self.page_host, self.workout_service, self.profile_id, on_change=self.data_changed)
                 self.pages[name] = page
@@ -87,6 +101,11 @@ class ThriveApp(tk.Frame):
         self.active_page = name
         for key, b in self.nav.items(): b.configure(bg=MINT if key == name else GREEN, fg=GREEN if key == name else "#c4d6c9")
         return self.pages[name]
+
+    def profile_changed(self, profile):
+        self.display_name = profile.username
+        self.name_label.configure(text=profile.username[:20])
+        if "home" in self.pages: self.pages["home"].refresh()
 
     def data_changed(self, *args):
         # Pages refresh from their services when opened, so totals never drift.

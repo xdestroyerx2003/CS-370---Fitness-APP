@@ -7,6 +7,9 @@ from calorie_tracker import normalize_date
 
 GREEN = "#10261d"
 GREEN_HOVER = "#214c38"
+PRIMARY = "#1d7a4a"          # main action buttons (Save, Add, Log)
+PRIMARY_HOVER = "#145c36"
+BUTTON_BORDER = "#b4c7ba"
 MINT = "#e5f0e8"
 MINT_DARK = "#5b8d70"
 BG = "#f5f7f5"
@@ -45,20 +48,61 @@ def label(parent, text="", size=11, bold=False, color=TEXT, bg=None, **kwargs):
                     fg=color, bg=bg or parent.cget("bg"), anchor="w", **kwargs)
 
 
+class ThriveButton(tk.Label):
+    """A button drawn as a Label so its colors show on macOS, where tk.Button ignores them."""
+
+    def __init__(self, parent, text, command, bg, fg, hover_bg=None, hover_fg=None,
+                 font=None, padx=12, pady=8, border=None, **kwargs):
+        super().__init__(parent, text=text, bg=bg, fg=fg, font=font or (FONT, 11, "bold"),
+                         padx=padx, pady=pady, cursor="hand2", takefocus=True,
+                         highlightthickness=1 if border else 0, highlightbackground=border or bg,
+                         highlightcolor=PRIMARY, **kwargs)
+        self.command, self.hover_bg, self.hover_fg = command, hover_bg, hover_fg
+        self._bg, self._fg, self._disabled = bg, fg, False
+        self._off_bg, self._off_fg = "#e4e9e5", "#8a968e"
+        self.bind("<Enter>", lambda e: self._paint(hover=True))
+        self.bind("<Leave>", lambda e: self._paint())
+        self.bind("<Button-1>", lambda e: self.invoke())
+        self.bind("<Return>", lambda e: self.invoke())
+        self.bind("<space>", lambda e: self.invoke())
+
+    def _paint(self, hover=False):
+        if self._disabled:
+            super().configure(bg=self._off_bg, fg=self._off_fg, cursor="arrow")
+        elif hover and self.hover_bg:
+            super().configure(bg=self.hover_bg, fg=self.hover_fg or self._fg, cursor="hand2")
+        else:
+            super().configure(bg=self._bg, fg=self._fg, cursor="hand2")
+
+    def configure(self, cnf=None, **kwargs):
+        if cnf: kwargs.update(cnf)
+        if "state" in kwargs: self._disabled = kwargs.pop("state") == "disabled"
+        if "bg" in kwargs: self._bg = kwargs.pop("bg")
+        if "background" in kwargs: self._bg = kwargs.pop("background")
+        if "fg" in kwargs: self._fg = kwargs.pop("fg")
+        if "foreground" in kwargs: self._fg = kwargs.pop("foreground")
+        kwargs.pop("activebackground", None); kwargs.pop("activeforeground", None)
+        if kwargs: super().configure(**kwargs)
+        self._paint()
+
+    config = configure
+
+    def cget(self, key):
+        return ("disabled" if self._disabled else "normal") if key == "state" else super().cget(key)
+
+    def invoke(self):
+        if not self._disabled and self.command:
+            self.command()
+        return "break"
+
+
 def button(parent, text, command, primary=False, small=False, **kwargs):
-    bg = GREEN if primary else WHITE
-    fg = WHITE if primary else GREEN
-    widget = tk.Button(parent, text=text, command=command,
-        font=(FONT, 10 if small else 11, "bold"), bg=bg, fg=fg,
-        activebackground=GREEN_HOVER if primary else MINT,
-        activeforeground=WHITE if primary else GREEN,
-        disabledforeground="#a7b1aa", relief="flat", bd=0,
-        highlightthickness=0, padx=12, pady=7 if small else 10,
-        cursor="hand2", **kwargs)
-    widget.bind("<Enter>", lambda e: widget.configure(bg=GREEN_HOVER if primary else MINT)
-                if str(widget.cget("state")) != "disabled" else None)
-    widget.bind("<Leave>", lambda e: widget.configure(bg=bg))
-    return widget
+    if primary:
+        colors = dict(bg=PRIMARY, fg=WHITE, hover_bg=PRIMARY_HOVER)
+    else:
+        colors = dict(bg=WHITE, fg=GREEN, hover_bg=MINT, border=BUTTON_BORDER)
+    return ThriveButton(parent, text, command, font=(FONT, 10 if small else 11, "bold"),
+                        padx=12, pady=7 if small else 10, **colors, **kwargs)
 
 
 def card(parent, padding=16, bg=WHITE):
@@ -186,7 +230,7 @@ class Catalog(ScrollFrame):
             else:
                 button(tile,"Select",lambda i=item:self.on_select(i),small=True).pack(fill="x")
             def bind_select(widget,record=item):
-                if not isinstance(widget,tk.Button):
+                if not isinstance(widget,ThriveButton):
                     widget.bind("<Button-1>",lambda e,i=record:self.on_select(i))
                     widget.configure(cursor="hand2")
                 for child in widget.winfo_children():bind_select(child,record)
