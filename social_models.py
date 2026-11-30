@@ -37,24 +37,29 @@ class MemberProfile:
 
 def clean_username(value) -> str:
     if not isinstance(value, str):
-        raise ValueError("Enter a username.")
+        raise ValueError("Enter a profile name.")
     name = " ".join(value.split())
     if len(name) < USERNAME_MIN:
-        raise ValueError(f"Usernames need at least {USERNAME_MIN} characters.")
+        raise ValueError(
+            f"Profile names need at least {USERNAME_MIN} characters.")
     if len(name) > USERNAME_MAX:
-        raise ValueError(f"Keep the username to {USERNAME_MAX} characters or fewer.")
+        raise ValueError(
+            f"Keep the profile name to {USERNAME_MAX} characters or fewer.")
     if not _USERNAME_PATTERN.match(name):
-        raise ValueError("Use letters, numbers, spaces and . _ ' - only, starting with a letter or number.")
+        raise ValueError(
+            "Use letters, numbers, spaces and . _ ' - only, starting with a letter or number.")
     return name
 
 
 def clean_bio(value) -> str:
     if not isinstance(value, str):
         raise ValueError("The bio must be text.")
-    lines = [" ".join(line.split()) for line in value.replace("\r\n", "\n").replace("\r", "\n").strip().split("\n")]
+    lines = [" ".join(line.split()) for line in value.replace(
+        "\r\n", "\n").replace("\r", "\n").strip().split("\n")]
     bio = "\n".join(lines)
     if len(bio) > BIO_MAX:
-        raise ValueError(f"Keep the bio to {BIO_MAX} characters or fewer (it is {len(bio)}).")
+        raise ValueError(
+            f"Keep the bio to {BIO_MAX} characters or fewer (it is {len(bio)}).")
     if bio.count("\n") > 3:
         raise ValueError("Keep the bio to 4 lines or fewer.")
     return bio

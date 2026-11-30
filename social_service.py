@@ -48,12 +48,15 @@ class SocialService:
         if current.is_sample:
             raise ValueError("Sample profiles cannot be edited.")
         if self.repository.username_taken(username, except_id=current.profile_id):
-            raise ValueError("That username is already taken. Try another.")
-        self.repository.update(current.profile_id, username, bio, avatar_color, avatar_file)
+            raise ValueError(
+                "That profile name is already taken. Try another.")
+        self.repository.update(current.profile_id, username,
+                               bio, avatar_color, avatar_file)
         return self.get_profile(profile_id)
 
     def people_to_add(self, profile_id, search=""):
-        mine = {p.profile_id for p in self.repository.friends(validate_profile_id(profile_id))}
+        mine = {p.profile_id for p in self.repository.friends(
+            validate_profile_id(profile_id))}
         return self._filter([p for p in self.repository.others(profile_id) if p.profile_id not in mine], search)
 
     def friends(self, profile_id, search=""):
@@ -63,7 +66,8 @@ class SocialService:
         return any(p.profile_id == friend_id for p in self.repository.friends(validate_profile_id(profile_id)))
 
     def add_friend(self, profile_id, friend_id):
-        profile_id, friend_id = validate_profile_id(profile_id), validate_profile_id(friend_id)
+        profile_id, friend_id = validate_profile_id(
+            profile_id), validate_profile_id(friend_id)
         if profile_id == friend_id:
             raise ValueError("You cannot add yourself as a friend.")
         if self.repository.get(friend_id) is None:
