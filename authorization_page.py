@@ -1,10 +1,11 @@
-"""Thrive's sign-in and sign-up page. Accounts are saved on this device (see accounts.py)."""
+"""Thrive's sign-in and sign-up page. Accounts are saved on this device (see account_service.py)."""
 
 import tkinter as tk
 from tkinter import messagebox
-from accounts import AccountStore, AccountError
+from account_repository import AccountRepository
+from account_service import AccountService
 from app_shell import ThriveApp, prepare_window
-from calorie_repository import CalorieStorageError
+from calorie_repository import CalorieStorageError, default_database_path
 from ui_theme import (BG, WHITE, GREEN, MINT, MUTED, ERROR,
                       label, button, entry, card, ScrollFrame)
 from illustrations import picture
@@ -16,9 +17,9 @@ SIGNUP_FIELDS = ("Full name", "Date of birth", "Email",
 class AuthorizationPage(tk.Frame):
     """on_account(account) runs after a successful sign-in or sign-up; on_demo(name) opens the demo profile."""
 
-    def __init__(self, parent, on_account, on_demo, store):
+    def __init__(self, parent, on_account, on_demo, service):
         super().__init__(parent, bg=WHITE)
-        self.on_account, self.on_demo, self.store = on_account, on_demo, store
+        self.on_account, self.on_demo, self.service = on_account, on_demo, service
         self.mode = "login"
         self.username = tk.StringVar(self)
         self.password = tk.StringVar(self)
@@ -67,7 +68,7 @@ class AuthorizationPage(tk.Frame):
         self.build_login()
         self.build_signup()
         self.show_mode("login")
-        label(right, "Each account keeps its own data in a private folder on this device. Passwords are saved only as salted hashes.",
+        label(right, "Your account and data are saved on this device. Passwords are saved only as salted hashes.",
               size=9, color=MUTED, wraplength=380, justify="left").grid(row=3, column=0, sticky="sw", pady=(14, 0))
 
     def build_login(self):
@@ -152,8 +153,8 @@ class AuthorizationPage(tk.Frame):
         # the form never keeps the password once it has been checked
         self.password.set("")
         try:
-            account = self.store.authenticate(username, password)
-        except AccountError as error:
+            account = self.service.login(username, password)
+        except (ValueError, CalorieStorageError) as error:
             self.login_message.configure(text=str(error))
             self.password_entry.focus_set()
             return
@@ -167,11 +168,11 @@ class AuthorizationPage(tk.Frame):
             variable.set("")  # clear both password boxes whatever happens next
         try:
             if values["Password"] != values["Confirm password"]:
-                raise AccountError("The two passwords do not match.")
-            account = self.store.create_account(
+                raise ValueError("The two passwords do not match.")
+            account = self.service.register(
                 full_name=values["Full name"], date_of_birth=values["Date of birth"], email=values["Email"],
                 username=values["Username"], password=values["Password"])
-        except AccountError as error:
+        except (ValueError, CalorieStorageError) as error:
             self.signup_message.configure(text=str(error))
             return
         for variable in self.fields.values():
@@ -191,8 +192,8 @@ def main():
     root = tk.Tk()
     prepare_window(root)
     try:
-        store = AccountStore()
-    except AccountError as error:
+        service = AccountService(AccountRepository(default_database_path()))
+    except (ValueError, CalorieStorageError) as error:
         messagebox.showerror("Thrive could not start", str(error), parent=root)
         root.destroy()
         return
@@ -224,7 +225,7 @@ def main():
     def enter_demo(name):
         show(lambda: ThriveApp(root, display_name=name, on_logout=return_to_login))
 
-    auth = AuthorizationPage(root, enter_account, enter_demo, store)
+    auth = AuthorizationPage(root, enter_account, enter_demo, service)
     auth.pack(fill="both", expand=True)
     root.mainloop()
 

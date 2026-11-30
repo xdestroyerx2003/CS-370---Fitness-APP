@@ -35,16 +35,17 @@ class MemberProfile:
         return "".join(w[0] for w in words[:2]).upper() or "?"
 
 
-def clean_username(value) -> str:
+def clean_username(value, what="profile name") -> str:
+    """`what` is the word used in error messages: a profile name here, a sign-in username at sign-up."""
     if not isinstance(value, str):
-        raise ValueError("Enter a profile name.")
+        raise ValueError(f"Enter a {what}.")
     name = " ".join(value.split())
     if len(name) < USERNAME_MIN:
         raise ValueError(
-            f"Profile names need at least {USERNAME_MIN} characters.")
+            f"{what.capitalize()}s need at least {USERNAME_MIN} characters.")
     if len(name) > USERNAME_MAX:
         raise ValueError(
-            f"Keep the profile name to {USERNAME_MAX} characters or fewer.")
+            f"Keep the {what} to {USERNAME_MAX} characters or fewer.")
     if not _USERNAME_PATTERN.match(name):
         raise ValueError(
             "Use letters, numbers, spaces and . _ ' - only, starting with a letter or number.")

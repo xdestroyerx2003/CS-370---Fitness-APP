@@ -12,7 +12,6 @@ from workout_planner import WorkoutTrackerPage
 from social_repository import SocialRepository
 from social_service import SocialService
 from social_models import clean_username
-from accounts import ACCOUNT_PROFILE_ID
 from profile_page import ProfilePage
 from friends_page import FriendsPage
 from ui_theme import BG, GREEN, GREEN_HOVER, WHITE, MINT, MUTED, label, button, configure_styles, ThriveButton
@@ -90,20 +89,16 @@ class ThriveApp(tk.Frame):
         self.navigate(start_page)
 
     @classmethod
-    def for_account(cls, parent, account, on_logout=None, start_page="home"):
-        """Open the app on one account's own database, so only that athlete's data is shown."""
-        repository = SQLiteCalorieRepository(account.database_path)
+    def for_account(cls, parent, account, on_logout=None, start_page="home", **services):
+        """Open the app for a signed-in account (anything with profile_id, full_name and username).
+        The athlete's data is filed under their own profile ID, so each account sees only its own."""
         try:
             shown_name = clean_username(account.full_name)
         except ValueError:
             # the full name is too long or has characters a profile name cannot
             shown_name = account.username
-        return cls(parent, tracker_service=CalorieTrackerService(repository),
-                   workout_service=WorkoutService(repository),
-                   social_service=SocialService(
-                       SocialRepository(account.database_path)),
-                   profile_id=ACCOUNT_PROFILE_ID, display_name=shown_name, on_logout=on_logout,
-                   start_page=start_page, signed_in_as=account.username)
+        return cls(parent, profile_id=account.profile_id, display_name=shown_name, on_logout=on_logout,
+                   start_page=start_page, signed_in_as=account.username, **services)
 
     def navigate(self, name):
         if name not in self.nav:

@@ -118,11 +118,14 @@ class DesktopTests(unittest.TestCase):
                         page.catalog.content.grid_columnconfigure(column)["uniform"])
 
     def test_demo_entry_never_keeps_the_password(self):
-        from accounts import AccountStore
+        from account_repository import AccountRepository
+        from account_service import AccountService
         self.app.pack_forget()
         names, accounts = [], []
-        auth = AuthorizationPage(self.root, accounts.append, names.append, AccountStore(
-            Path(self.temp.name) / "accounts"))
+        service = AccountService(AccountRepository(
+            Path(self.temp.name) / "accounts.sqlite3"))
+        auth = AuthorizationPage(
+            self.root, accounts.append, names.append, service)
         auth.pack(fill="both", expand=True)
         auth.username.set("Student")
         auth.password.set("do-not-save")
