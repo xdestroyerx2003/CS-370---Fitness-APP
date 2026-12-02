@@ -131,18 +131,6 @@ original project description. `CHANGELOG.md` lists which existing files changed.
 | `recipe_models.py`, `recipe_service.py`, `recipe_builder.py` | Ingredient calculations, saved foods and picture picker |
 | `assets` | Food and workout PNGs in three sizes |
 
-## Optional project files
-
-The app runs with the top-level Python files and the full `assets` directory.
-`accounts.py` is a legacy account implementation. This build signs in through
-`account_service.py` and `account_repository.py`.
-
-The `PREVIEW*.png` screenshots, `.vscode` settings, `.gitignore`,
-`__pycache__` directories, `.pyc` files, `.DS_Store`, and documentation are
-optional for running the app. Keep `tests` and `artwork` when working on the
-project: the artwork test checks that the historical SVGs are present. The
-legacy artwork builder recreates the older pictures, so running it replaces
-the current PNGs.
 
 ## Tests
 
