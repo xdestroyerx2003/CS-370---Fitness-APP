@@ -1,4 +1,4 @@
-"""Load the original bundled artwork. Tkinter PNG support is all the app needs."""
+"""Load the bundled food and workout images using Tkinter's PNG support."""
 
 from pathlib import Path
 import tkinter as tk

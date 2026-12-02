@@ -1,8 +1,8 @@
 # Thrive Fitness
 
 A Python/Tkinter desktop school project with the original white and dark green
-theme, a shared sidebar, a fuller home dashboard, and illustrated food and
-workout libraries. No extra Python packages, image downloads or Internet
+theme, a shared sidebar, a fuller home dashboard, and food photos and illustrated
+workout movements. No extra Python packages, image downloads or Internet
 connection are needed to use the app. Keep the bundled `assets` folder beside
 the Python files; extract the whole ZIP, not only `main.py`.
 
@@ -14,7 +14,7 @@ the Python files; extract the whole ZIP, not only `main.py`.
    choose **Python: Select Interpreter**, and select your Python installation.
    Install Microsoft's Python extension if that command is missing.
 3. Open `main.py` and choose **Run Python File in Terminal** from the play-button
-   menu. Click **Continue to demo** in the app. No username/password is required.
+   menu. Sign in, create an account, or click **Try the demo profile**.
 
 Alternatively, in a terminal opened in this folder:
 
@@ -50,7 +50,7 @@ Choose amounts from the dropdown or type a precise amount in grams or servings,
 then click **+ Add**. Use **Edit selected / Update** or **Remove** to adjust an
 ingredient. Set how many servings the complete recipe makes. Calories per
 serving are the total ingredient calories divided by that number. **Choose
-picture** opens all 40 food illustrations. **Save food** adds it to **My foods**;
+picture** opens all 40 food photos. **Save food** adds it to **My foods**;
 it is saved across restarts and can be logged like any preset. Selecting a saved
 custom food exposes **Edit food** and **Delete food**. Past calorie logs retain
 their original calories when a recipe is edited or removed.
@@ -84,9 +84,8 @@ library or details panel to reach additional choices.
 
 ## Important project assumptions
 
-- Account sign-in and sign-up remain clearly labeled previews. They do not
-  authenticate users or save passwords. The demo uses profile ID 1; entering
-  another display name does not create a separate account.
+- Sign-in and sign-up use accounts stored on this device. Passwords are stored as
+  salted hashes. The demo uses profile ID 1 and needs no account.
 - Workout calories are **rough classroom estimates**. Until your team connects
   profile weight, the model uses a labeled **75 kg reference bodyweight**.
   Strength duration assumes 3 seconds per rep plus selected rests. Lifted load
@@ -101,15 +100,17 @@ library or details panel to reach additional choices.
 
 ## Data and backend integration
 
-The app saves to a local SQLite file outside the source folder:
+The app saves sign-ins, food and workout logs, recipes, profiles, and friend
+lists to a local SQLite file outside the project folder:
 
 - Windows: `%LOCALAPPDATA%\Thrive\calorie_tracker.sqlite3`
 - Fallback: `~/.thrive/Thrive/calorie_tracker.sqlite3`
 
-Existing calorie records at this location are retained. Set-detail and custom
-food storage are added automatically. Old uniform workouts are displayed as
-individual sets while keeping their original calorie estimate. Moving the source folder does not erase your logs.
-Do not delete the database unless you intend to remove the saved demo data.
+Uploaded profile pictures are stored in the database's sibling `avatars`
+folder. Close Thrive and back up the entire Thrive data folder before moving to
+another computer. Keep any `accounts` folder from an older build in that backup.
+On the same computer and Windows user account, the updated app reads the same
+data folder after you replace the project files.
 
 See `BACKEND_CONNECTION.md` for the service interfaces, profile-weight callback,
 transaction requirements and examples. `TEAM_README.md` preserves your team's
@@ -119,16 +120,29 @@ original project description. `CHANGELOG.md` lists which existing files changed.
 
 | File | Responsibility |
 | --- | --- |
-| `main.py`, `authorization_page.py` | Startup and sign-in/sign-up preview |
+| `main.py`, `authorization_page.py` | Startup and account sign-in/sign-up |
 | `app_shell.py`, `home_page.py` | Shared navigation and dashboard |
 | `calorie_tracker_page.py`, `workout_planner.py` | Click-to-log user interfaces |
-| `ui_theme.py`, `illustrations.py` | Shared theme, responsive widgets, original drawings |
+| `ui_theme.py`, `illustrations.py` | Shared theme, responsive widgets, bundled images |
 | `preset_catalog.py` | Food, exercise and routine presets |
 | `calorie_tracker.py`, `workout_models.py` | Records, validation and calculations |
 | `calorie_service.py`, `workout_service.py` | Backend-independent operations |
 | `calorie_repository.py` | SQLite storage and repository contracts |
 | `recipe_models.py`, `recipe_service.py`, `recipe_builder.py` | Ingredient calculations, saved foods and picture picker |
-| `assets`, `artwork` | Bundled PNGs, editable SVGs and optional development artwork builder |
+| `assets` | Food and workout PNGs in three sizes |
+
+## Optional project files
+
+The app runs with the top-level Python files and the full `assets` directory.
+`accounts.py` is a legacy account implementation. This build signs in through
+`account_service.py` and `account_repository.py`.
+
+The `PREVIEW*.png` screenshots, `.vscode` settings, `.gitignore`,
+`__pycache__` directories, `.pyc` files, `.DS_Store`, and documentation are
+optional for running the app. Keep `tests` and `artwork` when working on the
+project: the artwork test checks that the historical SVGs are present. The
+legacy artwork builder recreates the older pictures, so running it replaces
+the current PNGs.
 
 ## Tests
 
@@ -144,4 +158,4 @@ needs a quick check on your team's computers.
 
 `PREVIEW.png`, `PREVIEW_FOODS.png`, `PREVIEW_WORKOUTS.png`, `PREVIEW_SIGNIN.png`,
 `PREVIEW_RECIPES.png`, `PREVIEW_SET_DETAILS.png` and `PREVIEW_ARTWORK.png`
-show this version. Any logs in previews are temporary test data, not shipped logs.
+show earlier versions of the interface. Logs in those previews are test data.

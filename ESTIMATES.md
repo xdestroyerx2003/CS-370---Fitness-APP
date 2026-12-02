@@ -27,13 +27,10 @@ saved food entries keep the calories and serving description logged earlier.
 
 ## Pictures
 
-All 40 food and 24 exercise illustrations are original vector artwork, with
-distinct equipment/poses, food shapes, shading and texture. Editable SVGs are
-in `artwork/svg`. Three anti-aliased PNG sizes per picture are bundled in
-`assets`; `illustrations.py` loads them using Tkinter. Running the app requires
-no network requests or Pillow installation. The optional development builder
-uses Pillow and native librsvg/Cairo libraries on Linux. Exercise pictures
-identify movements and phases; they are not instructional form demonstrations.
+The 40 food photos and 24 exercise illustrations are bundled as PNGs in three
+sizes in `assets`. Tkinter loads the pictures directly, so they work offline.
+Exercise pictures identify movements and phases. The optional artwork builder
+and its SVGs recreate the previous set of pictures.
 
 ## Custom food ingredients
 
