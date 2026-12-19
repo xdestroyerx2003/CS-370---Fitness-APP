@@ -26,6 +26,22 @@ class AccountService:
     def __init__(self, repository):
         # Save the AccountRepository so the service can use it.
         self.repository = repository
+        self._signed_in_profile_id = None
+
+    def logout(self):
+        self._signed_in_profile_id = None
+
+    def can_manage_accounts(self, profile_id):
+        return (
+            self._signed_in_profile_id == profile_id
+            and self.repository.is_active_admin(profile_id)
+        )
+
+    def list_managed_accounts(self):
+        return self.repository.list_managed_accounts(self._signed_in_profile_id)
+
+    def set_account_suspended(self, profile_id, suspended):
+        self.repository.set_account_suspended(self._signed_in_profile_id, profile_id, suspended)
 
 
     # -----------------------------------------------------
@@ -41,6 +57,7 @@ class AccountService:
         password
     ):
         """Validate and save a newly registered account."""
+        self.logout()
 
         # Remove extra spaces from the full name.
         full_name = " ".join(full_name.split())
@@ -49,7 +66,7 @@ class AccountService:
         email = email.strip().lower()
 
         # Use the username validation already in social_models.py.
-        username = clean_username(username)
+        username = clean_username(username, what="username")
 
         # Validate the full name.
         if len(full_name) < 2:
@@ -155,6 +172,7 @@ class AccountService:
 
         Return the saved account when the information is correct.
         """
+        self.logout()
 
         # Remove spaces accidentally entered around the username.
         username = username.strip()
@@ -189,5 +207,8 @@ class AccountService:
                 "Incorrect username or password."
             )
 
-        # The credentials are correct, so return the account.
+        if account.is_suspended:
+            raise ValueError("This account is suspended. Contact your Thrive administrator.")
+
+        self._signed_in_profile_id = account.profile_id
         return account
