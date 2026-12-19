@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 import math
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -94,7 +95,7 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(logs[0].estimate.sets, 4)
 
     def test_failed_routine_rolls_back_calorie_and_workout_rows(self):
-        with sqlite3.connect(self.db) as con:
+        with closing(sqlite3.connect(self.db)) as con, con:
             con.execute("""CREATE TRIGGER reject_squat BEFORE INSERT ON workout_logs
                 WHEN NEW.exercise_id = 109 BEGIN SELECT RAISE(ABORT, 'test failure'); END""")
         with self.assertRaises(CalorieStorageError): self.workouts.log_routine(1, self.day, "full")
@@ -104,7 +105,8 @@ class TrackerTests(unittest.TestCase):
     def test_existing_calories_survive_workout_schema_creation(self):
         self.calories.log_food(1, self.day, "Old saved food", 320, "Lunch")
         self.calories.log_burned(1, self.day, "Old manual exercise", 80)
-        with sqlite3.connect(self.db) as con: con.execute("DROP TABLE workout_logs")
+        with closing(sqlite3.connect(self.db)) as con, con:
+            con.execute("DROP TABLE workout_logs")
         service = CalorieTrackerService(SQLiteCalorieRepository(self.db))
         self.assertEqual(service.get_tracker(1, self.day).calculateNetCalories(), 240)
         self.assertEqual(len(service.get_tracker(1, self.day).entries), 2)
