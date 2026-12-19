@@ -1,3 +1,35 @@
+# Local app data and uploaded profile pictures
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+avatars/
+accounts/
+.thrive/
+ThriveDemo/
+
+# Local credentials and settings
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Python, editor and operating system files
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
 *.zip
