@@ -2,6 +2,7 @@
 
 import tkinter as tk
 from tkinter import messagebox
+from admin_page import AdminPage
 from calorie_repository import SQLiteCalorieRepository, default_database_path, CalorieStorageError
 from calorie_service import CalorieTrackerService
 from calorie_tracker import validate_profile_id
@@ -30,12 +31,17 @@ def prepare_window(root):
 class ThriveApp(tk.Frame):
     def __init__(self, parent, *, tracker_service=None, workout_service=None,
                  profile_id=None, display_name="there", on_logout=None, start_page="home",
-                 social_service=None, signed_in_as=None):
+                 social_service=None, signed_in_as=None, account_service=None):
         super().__init__(parent, bg=BG)
         self.signed_in_as = signed_in_as
         self.demo_mode = profile_id is None
         self.profile_id = 1 if self.demo_mode else validate_profile_id(
             profile_id)
+        self.accounts = account_service
+        self.is_admin = (
+            not self.demo_mode and account_service is not None
+            and account_service.can_manage_accounts(self.profile_id)
+        )
         self.service = tracker_service or CalorieTrackerService(
             SQLiteCalorieRepository(default_database_path()))
         self.workout_service = workout_service or WorkoutService(
@@ -55,7 +61,6 @@ class ThriveApp(tk.Frame):
         side.grid(row=0, column=0, sticky="ns")
         side.grid_propagate(False)
         side.columnconfigure(0, weight=1)
-        side.rowconfigure(7, weight=1)
         brand = tk.Frame(side, bg=GREEN)
         brand.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         label(brand, "thrive.", size=30, bold=True,
@@ -63,13 +68,20 @@ class ThriveApp(tk.Frame):
         label(side, "FOOD & MOVEMENT", size=8, bold=True, color="#a8c8b2").grid(
             row=1, column=0, sticky="w", pady=(0, 36))
         self.nav = {}
-        for row, (key, name) in enumerate((("home", "Overview"), ("calories", "Calorie tracker"), ("workouts", "Workout tracker"), ("profile", "My profile"), ("friends", "Friends")), 2):
+        navigation = [
+            ("home", "Overview"), ("calories", "Calorie tracker"), ("workouts", "Workout tracker"),
+            ("profile", "My profile"), ("friends", "Friends"),
+        ]
+        if self.is_admin:
+            navigation.append(("admin", "Admin"))
+        for row, (key, name) in enumerate(navigation, 2):
             b = ThriveButton(side, name, lambda k=key: self.navigate(k), bg=GREEN, fg="#c4d6c9",
                              hover_bg=GREEN_HOVER, hover_fg=WHITE, anchor="w", padx=13, pady=11)
             b.grid(row=row, column=0, sticky="ew", pady=(0, 7))
             self.nav[key] = b
+        side.rowconfigure(2 + len(navigation), weight=1)
         footer = tk.Frame(side, bg=GREEN)
-        footer.grid(row=8, column=0, sticky="sew")
+        footer.grid(row=3 + len(navigation), column=0, sticky="sew")
         label(footer, "DEMO PROFILE" if self.demo_mode else "FITNESS PROFILE",
               size=8, bold=True, color="#a8c8b2").pack(anchor="w")
         self.name_label = label(
@@ -117,6 +129,8 @@ class ThriveApp(tk.Frame):
                 elif name == "friends":
                     page = FriendsPage(
                         self.page_host, self.social, self.profile_id)
+                elif name == "admin":
+                    page = AdminPage(self.page_host, self.accounts)
                 else:
                     page = WorkoutTrackerPage(
                         self.page_host, self.workout_service, self.profile_id, on_change=self.data_changed)
