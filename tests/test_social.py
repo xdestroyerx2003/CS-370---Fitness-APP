@@ -24,8 +24,8 @@ class SocialTests(unittest.TestCase):
 
     def test_sample_profiles_are_seeded_once(self):
         names = {p.username for p in self.social.people_to_add(1)}
-        for expected in ("John Doe", "LeBron James", "Batman", "Nathan Agustin",
-                         "Rigil Cabuhay", "David Fajardo", "Conner Martin"):
+        for expected in ("Jordan Trail", "Lake Jumper", "Blaze", "Iron Finch",
+                         "Maple Sprout", "River Pace", "Sunny Stride"):
             self.assertIn(expected, names)
         # reopening must not duplicate or reset anything
         SocialRepository(self.db)
@@ -38,7 +38,7 @@ class SocialTests(unittest.TestCase):
         self.assertEqual(self.social.ensure_profile(
             1, "Someone else").username, "Matt")  # saved name wins
         self.assertEqual(self.social.ensure_profile(
-            2, "batman").username, "batman 2")   # sample name taken
+            2, "blaze").username, "blaze 2")   # sample name taken
         self.assertEqual(self.social.ensure_profile(
             3, "there").username, "there")
         self.assertEqual(default_username("!"), "Thrive member")
@@ -62,7 +62,7 @@ class SocialTests(unittest.TestCase):
     def test_username_must_be_unique_ignoring_case_but_own_name_can_be_resaved(self):
         self.social.ensure_profile(1, "Matt")
         with self.assertRaises(ValueError):
-            self.social.update_profile(1, "BATMAN", "", 0)
+            self.social.update_profile(1, "BLAZE", "", 0)
         self.assertEqual(self.social.update_profile(
             1, "MATT", "", 0).username, "MATT")
 
@@ -75,11 +75,11 @@ class SocialTests(unittest.TestCase):
         self.social.add_friend(1, 9003)
         self.social.add_friend(1, 9003)  # adding twice is harmless
         self.assertEqual(
-            [p.username for p in self.social.friends(1)], ["Batman"])
+            [p.username for p in self.social.friends(1)], ["Blaze"])
         self.assertNotIn(
-            "Batman", [p.username for p in self.social.people_to_add(1)])
+            "Blaze", [p.username for p in self.social.people_to_add(1)])
         self.assertEqual(
-            [p.username for p in self.social.people_to_add(1, "jo")], ["John Doe"])
+            [p.username for p in self.social.people_to_add(1, "jo")], ["Jordan Trail"])
         self.assertTrue(self.social.is_friend(1, 9003))
         self.assertTrue(self.social.remove_friend(1, 9003))
         self.assertFalse(self.social.remove_friend(1, 9003))
@@ -104,7 +104,7 @@ class SocialTests(unittest.TestCase):
             "Nate B", [p.username for p in self.social.people_to_add(1)])
         reopened = SocialService(SocialRepository(self.db))
         self.assertEqual(
-            [p.username for p in reopened.friends(1)], ["John Doe"])
+            [p.username for p in reopened.friends(1)], ["Jordan Trail"])
 
     def test_shares_database_file_with_trackers(self):
         repo = SQLiteCalorieRepository(self.db)
@@ -136,8 +136,8 @@ class SocialTests(unittest.TestCase):
         delete_picture(self.social.avatar_dir, "../../escape.txt")
 
     def test_initials(self):
-        self.assertEqual(MemberProfile(1, "LeBron James").initials, "LJ")
-        self.assertEqual(MemberProfile(1, "Batman").initials, "B")
+        self.assertEqual(MemberProfile(1, "Lake Jumper").initials, "LJ")
+        self.assertEqual(MemberProfile(1, "Blaze").initials, "B")
 
 
 @unittest.skipUnless(os.environ.get("DISPLAY") or sys.platform in ("win32", "darwin"), "Needs a desktop display")
@@ -251,17 +251,17 @@ class SocialDesktopTests(unittest.TestCase):
         self.settle()
         self.assertEqual(friends.tab_buttons["find"].cget(
             "text"), "Find people (7)")
-        batman = next(p for p in self.app.social.people_to_add(1)
-                      if p.username == "Batman")
-        friends.toggle_friend(batman, False)
+        blaze = next(p for p in self.app.social.people_to_add(1)
+                      if p.username == "Blaze")
+        friends.toggle_friend(blaze, False)
         self.settle()
         self.assertEqual(friends.tab_buttons["friends"].cget(
             "text"), "My friends (1)")
         friends.show_tab("friends")
-        friends.show_profile(batman.profile_id)
+        friends.show_profile(blaze.profile_id)
         self.settle()
-        self.assertEqual(friends.open_profile_id, batman.profile_id)
-        friends.toggle_friend(batman, True)
+        self.assertEqual(friends.open_profile_id, blaze.profile_id)
+        friends.toggle_friend(blaze, True)
         self.settle()
         self.assertEqual(self.app.social.friends(1), [])
         friends.show_tab("friends")
