@@ -23,7 +23,7 @@ class FoodPicturePicker(tk.Toplevel):
         heading = tk.Frame(self, bg=BG, padx=18, pady=16)
         heading.pack(fill="x")
         label(heading, "Pick your food's picture", size=21, bold=True).pack(anchor="w")
-        label(heading, "Choose one of the 40 food photos.", color=MUTED, size=10).pack(anchor="w", pady=(4, 10))
+        label(heading, "Choose one of the 40 food images.", color=MUTED, size=10).pack(anchor="w", pady=(4, 10))
         entry(heading, self.search).pack(fill="x")
         self.catalog = Catalog(self, food_picture, self.choose, caption=lambda f: f.category)
         self.catalog.pack(fill="both", expand=True, padx=18, pady=(0, 12))
