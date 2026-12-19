@@ -10,13 +10,13 @@ from social_models import MemberProfile
 
 # Demo people everyone can add. Their IDs start high so real profile IDs never collide.
 SAMPLE_PROFILES = (
-    (9001, "John Doe", "Just getting started. Short walks, light lifting and a lot of meal prep.", 1, "Walking and meal prep", 4),
-    (9002, "LeBron James", "Basketball fan. Conditioning, strength days and pickup games.", 5, "Conditioning", 21),
-    (9003, "Batman", "Night workouts only. Cardio, grappling and a strict no-sugar rule.", 7, "Night cardio", 60),
-    (9004, "Nathan Agustin", "Thrive team member. Gym on weekdays, debugging on weekends.", 3, "Strength training", 12),
-    (9005, "Rigil Cabuhay", "Thrive team member. Logs every meal and every workout.", 1, "Meal tracking", 9),
-    (9006, "David Fajardo", "Running to clear my head, lifting to stay balanced.", 4, "Running", 15),
-    (9007, "Conner Martin", "Trying a new workout routine every week.", 6, "Mixed routines", 7),
+    (9001, "Jordan Trail", "Just getting started. Short walks, light lifting and a lot of meal prep.", 1, "Walking and meal prep", 4),
+    (9002, "Lake Jumper", "Basketball fan. Conditioning, strength days and pickup games.", 5, "Conditioning", 21),
+    (9003, "Blaze", "Evening runs and bodyweight workouts.", 7, "Night cardio", 60),
+    (9004, "Iron Finch", "Working on my squat and bench press.", 3, "Strength training", 12),
+    (9005, "Maple Sprout", "Trying a different lunch recipe each week.", 1, "Meal tracking", 9),
+    (9006, "River Pace", "Training for my first 5K.", 4, "Running", 15),
+    (9007, "Sunny Stride", "I like switching between cycling and lifting.", 6, "Mixed routines", 7),
 )
 
 
