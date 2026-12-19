@@ -25,7 +25,8 @@ class CalorieRepository(Protocol):
 def default_database_path() -> Path:
     # Keep saved data outside the code folder, which may be moved or read-only.
     base = Path(os.environ["LOCALAPPDATA"]) if os.environ.get("LOCALAPPDATA") else Path.home() / ".thrive"
-    return base / "Thrive" / "calorie_tracker.sqlite3"
+    # Keep demo data separate from previous installations.
+    return base / "ThriveDemo" / "calorie_tracker.sqlite3"
 
 
 class SQLiteCalorieRepository:
