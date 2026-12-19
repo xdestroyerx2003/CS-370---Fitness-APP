@@ -2,10 +2,13 @@
 
 from datetime import date
 from pathlib import Path
+from contextlib import closing
 import sqlite3
-import struct
 import tempfile
 import unittest
+
+from PIL import Image
+
 from calorie_repository import SQLiteCalorieRepository
 from calorie_service import CalorieTrackerService
 from workout_service import WorkoutService
@@ -53,7 +56,7 @@ class SetAndRecipeTests(unittest.TestCase):
 
     def test_old_uniform_workout_migrates_without_recalculation(self):
         self.workouts.log_exercise(1,self.day,101,sets=3,reps=9,load=25)
-        with sqlite3.connect(self.db) as con:
+        with closing(sqlite3.connect(self.db)) as con, con:
             con.execute("ALTER TABLE workout_logs DROP COLUMN set_details_json")
             con.execute("UPDATE calorie_entries SET calories=23.45")
             con.execute("UPDATE workout_logs SET model_version='classroom-met-load-v1'")
@@ -106,16 +109,25 @@ class SetAndRecipeTests(unittest.TestCase):
 
 
 class ArtworkTests(unittest.TestCase):
-    def test_every_food_and_exercise_has_three_bundled_png_sizes_and_source(self):
-        root=Path(__file__).resolve().parents[1]
-        for group,records in (("food",FOODS),("exercise",EXERCISES)):
-            for record in records:
-                name=f"{group}_{record.id}"
-                self.assertTrue((root/"artwork/svg"/(name+".svg")).is_file())
-                for size,dimensions in (("large",(160,112)),("medium",(96,67)),("small",(64,45))):
-                    data=(root/"assets"/size/(name+".png")).read_bytes()
-                    self.assertEqual(data[:8],b"\x89PNG\r\n\x1a\n")
-                    self.assertEqual(struct.unpack(">II",data[16:24]),dimensions)
+    def test_bundled_png_sizes_and_credits(self):
+        root = Path(__file__).resolve().parents[1]
+        credits = (root / "IMAGE_CREDITS.md").read_text(encoding="utf-8")
+        expected = {f"food_{food.id}.png" for food in FOODS}
+        expected.update(f"exercise_{exercise.id}.png" for exercise in EXERCISES)
+        sizes = {"large": (160, 112), "medium": (96, 67), "small": (64, 45)}
+        for size, dimensions in sizes.items():
+            folder = root / "assets" / size
+            self.assertEqual({p.name for p in folder.glob("*.png")}, expected)
+            for name in sorted(expected):
+                with self.subTest(size=size, name=name), Image.open(folder / name) as image:
+                    self.assertEqual(image.format, "PNG")
+                    self.assertEqual(image.size, dimensions)
+                    if "Source" in image.info:
+                        self.assertIn(name, credits)
+                        self.assertIn(image.info["Source"], credits)
+                        self.assertIn(image.info["Author"], credits)
+                        self.assertIn(image.info["License"].split(" (")[0], credits)
+                    image.verify()
 
 
 if __name__=="__main__":unittest.main()
