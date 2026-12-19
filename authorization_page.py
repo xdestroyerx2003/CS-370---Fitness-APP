@@ -53,7 +53,7 @@ class AuthorizationPage(tk.Frame):
               bold=True, color=WHITE).pack(anchor="w")
         label(words, "40 foods. 24 exercises.\nA few clicks to log your day.",
               size=10, color="#cadccf", justify="left").pack(anchor="w", pady=(5, 0))
-        label(brand, "THRIVE FITNESS  /  TEAM 1", size=9,
+        label(brand, "THRIVE FITNESS", size=9,
               color="#a8c8b2").grid(row=4, column=0, sticky="sw", pady=(24, 0))
 
         right = tk.Frame(self, bg=WHITE, padx=34, pady=25)
@@ -201,6 +201,7 @@ def main():
 
     def return_to_login():
         nonlocal current_app
+        service.logout()
         if current_app is not None:
             current_app.destroy()
             current_app = None
@@ -220,9 +221,10 @@ def main():
 
     def enter_account(account):
         show(lambda: ThriveApp.for_account(
-            root, account, on_logout=return_to_login))
+            root, account, on_logout=return_to_login, account_service=service))
 
     def enter_demo(name):
+        service.logout()
         show(lambda: ThriveApp(root, display_name=name, on_logout=return_to_login))
 
     auth = AuthorizationPage(root, enter_account, enter_demo, service)
