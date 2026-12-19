@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from account_repository import AccountRepository
 from account_service import AccountService
 from calorie_repository import SQLiteCalorieRepository
@@ -14,7 +15,7 @@ from social_repository import SocialRepository
 from social_service import SocialService
 from workout_service import WorkoutService
 
-GOOD = dict(full_name="Matt Ganan", date_of_birth="2004-03-27", email="matt@example.com",
+GOOD = dict(full_name="Matt Example", date_of_birth="2000-01-01", email="matt@example.com",
             username="matt", password="correct horse")
 WRONG = "Incorrect username or password."
 
@@ -53,13 +54,13 @@ class AccountScreenTests(unittest.TestCase):
         repo = SQLiteCalorieRepository(self.db)
         app = self.ThriveApp.for_account(
             self.root, account, tracker_service=CalorieTrackerService(repo), workout_service=WorkoutService(repo),
-            social_service=SocialService(SocialRepository(self.db)))
+            social_service=SocialService(SocialRepository(self.db)), account_service=self.accounts)
         app.pack(fill="both", expand=True)
         self.settle()
         return app
 
     def fill_sign_up(self, **changes):
-        values = {"Full name": "Matt Ganan", "Date of birth": "2004-03-27", "Email": "matt@example.com",
+        values = {"Full name": "Matt Example", "Date of birth": "2000-01-01", "Email": "matt@example.com",
                   "Username": "matt", "Password": "correct horse", "Confirm password": "correct horse"}
         values.update(changes)
         self.auth.show_mode("signup")
@@ -121,13 +122,13 @@ class AccountScreenTests(unittest.TestCase):
     def test_each_account_keeps_its_own_data_and_it_is_back_after_signing_in_again(self):
         matt = self.accounts.register(**GOOD)
         sam = self.accounts.register(
-            **{**GOOD, "username": "sam", "full_name": "Sam Lee", "email": "sam@example.com"})
+            **{**GOOD, "username": "sam", "full_name": "Sam Example", "email": "sam@example.com"})
         self.assertNotEqual(matt.profile_id, sam.profile_id)
         app = self.open_app(self.accounts.login("matt", "correct horse"))
         self.assertEqual((app.display_name, app.signed_in_as,
-                         app.profile_id), ("Matt Ganan", "matt", matt.profile_id))
+                         app.profile_id), ("Matt Example", "matt", matt.profile_id))
         # profile name on top...
-        self.assertEqual(app.name_label.cget("text"), "Matt Ganan")
+        self.assertEqual(app.name_label.cget("text"), "Matt Example")
         # ...sign-in username underneath
         self.assertEqual(app.account_note.cget("text"), "@matt")
         app.service.log_food(app.profile_id, "2026-11-29", "Apple", 95)
@@ -154,7 +155,7 @@ class AccountScreenTests(unittest.TestCase):
         self.assertEqual(other.service.get_summary(
             other.profile_id, "2026-11-29")["caloriesConsumed"], 0)
         self.assertEqual(other.social.get_profile(other.profile_id).bio, "")
-        self.assertEqual(other.display_name, "Sam Lee")
+        self.assertEqual(other.display_name, "Sam Example")
         self.assertEqual(self.errors, [])
 
     def test_unusual_full_name_falls_back_to_the_username(self):
@@ -163,3 +164,46 @@ class AccountScreenTests(unittest.TestCase):
         app = self.open_app(account)
         self.assertEqual(app.display_name, "jose.g")
         app.destroy()
+
+    def test_admin_page_searches_accounts_and_changes_sign_in_access(self):
+        admin = self.accounts.register(**GOOD)
+        member = self.accounts.register(**{
+            **GOOD, "username": "sam", "full_name": "Sam Example", "email": "sam@example.com"
+        })
+        self.accounts.repository.set_admin_role("matt", True)
+        self.auth.username.set("matt")
+        self.auth.password.set(GOOD["password"])
+        self.auth.sign_in()
+        self.auth.pack_forget()
+        app = self.open_app(self.entered[0])
+        app.nav["admin"].invoke()
+        self.assertEqual(app.active_page, "admin")
+        page = app.pages["admin"]
+        self.assertEqual([stat.value.get() for stat in page.stats], ["2", "2", "0"])
+        page.tree.selection_set(str(admin.profile_id))
+        self.settle()
+        self.assertEqual(page.action.cget("state"), "disabled")
+
+        page.query.set("SAM@EXAMPLE.COM")
+        row = str(member.profile_id)
+        self.assertEqual(page.tree.get_children(), (row,))
+        page.tree.selection_set(row)
+        self.settle()
+        with patch("admin_page.messagebox.askyesno", return_value=False):
+            page.action.invoke()
+        self.assertEqual(page.tree.set(row, "status"), "Active")
+        with patch("admin_page.messagebox.askyesno", return_value=True):
+            page.action.invoke()
+        self.assertEqual(page.tree.set(row, "status"), "Suspended")
+        self.assertEqual(page.stats[2].value.get(), "1")
+        self.assertEqual(page.action.cget("text"), "Restore sign-in")
+        page.action.invoke()
+        self.assertEqual(page.tree.set(row, "status"), "Active")
+        self.assertEqual(page.stats[2].value.get(), "0")
+        app.destroy()
+
+        app = self.open_app(self.accounts.login("sam", GOOD["password"]))
+        self.assertNotIn("admin", app.nav)
+        with self.assertRaisesRegex(ValueError, "Unknown Thrive page"):
+            app.navigate("admin")
+        self.assertEqual(self.errors, [])
