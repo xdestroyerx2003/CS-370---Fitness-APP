@@ -27,10 +27,9 @@ saved food entries keep the calories and serving description logged earlier.
 
 ## Pictures
 
-The 40 food photos and 24 exercise illustrations are bundled as PNGs in three
+The 40 food images and 24 exercise illustrations are bundled as PNGs in three
 sizes in `assets`. Tkinter loads the pictures directly, so they work offline.
-Exercise pictures identify movements and phases. The optional artwork builder
-and its SVGs recreate the previous set of pictures.
+See [image credits](IMAGE_CREDITS.md) for the available sources and licenses.
 
 ## Custom food ingredients
 
@@ -49,7 +48,7 @@ custom food kcal per serving = sum(ingredient kcal) / recipe servings
 
 The builder shows grams/portion assumptions and supports a custom amount as
 well as dropdown choices. Recipe ingredients, quantities, units, calculated
-values and selected illustration are saved per profile. Changing the picture
+values and selected image are saved per profile. Changing the picture
 does not affect calories. Editing/deleting a recipe leaves past calorie logs
 unchanged. A recipe edit recalculates its ingredient values from the current
 catalog; saved ingredient snapshots are otherwise retained.
